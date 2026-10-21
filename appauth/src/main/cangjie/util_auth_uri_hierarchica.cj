@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 class HierarchicalUri <: AuthUri {
@@ -90,7 +87,7 @@ class HierarchicalUri <: AuthUri {
     }
 
     private func getSsp(): Part {
-        if (ssp.isNone()) {
+        if (ssp.isNone() || ssp.getOrThrow().isEmpty()) {
         	ssp = Part.fromEncoded(makeSchemeSpecificPart())
         }
         return ssp.getOrThrow()
@@ -112,7 +109,10 @@ class HierarchicalUri <: AuthUri {
         	builder.append(encodedPath)
         }
 
-        builder.append("?${query.getEncoded()}")
+        var encoded = query.getEncoded()
+        if (!encoded.isEmpty()) {
+            builder.append("?${encoded}")
+        }
 
         return builder
     }

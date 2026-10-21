@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashSet
@@ -179,7 +176,7 @@ public class IdToken {
         }
 
         var nowInSeconds = SystemDateTime.getTime() / MILLIS_PER_SECOND
-        if (nowInSeconds > expiration) { // TODO: 注意这里的比较，不确定单位，android用的是s
+        if (nowInSeconds > expiration) { // 时间戳
         	throw AuthorizationException.fromTemplate(AuthorizationException.GENERAL_ERRORS_ID_TOKEN_VALIDATION_ERROR,
                     "ID Token expired")
         }

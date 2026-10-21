@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import stdx.encoding.json.JsonObject
@@ -25,11 +22,7 @@ class JsonUtil {
      * @param value 要放入的Int64值
      */
     public static func put(json: JsonObject, field: String, value: Int64): Unit {
-        try {
-            json.put(field, JsonInt(value))
-        } catch (ex: JsonException) {
-            throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-        }
+        json.put(field, JsonInt(value))
     }
 
     /**
@@ -40,11 +33,7 @@ class JsonUtil {
      * @param value 要放入的String值
      */
     public static func put(json: JsonObject, field: String, value: String): Unit {
-        try {
-            json.put(field, JsonString(value))
-        } catch (ex: JsonException) {
-            throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-        }
+        json.put(field, JsonString(value))
     }
 
     /**
@@ -55,26 +44,7 @@ class JsonUtil {
      * @param value 要放入的JsonValue
      */
     public static func put(json: JsonObject, field: String, value: JsonValue): Unit {
-        try {
-            json.put(field, value)
-        } catch (ex: JsonException) {
-            throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-        }
-    }
-
-    /**
-     * 将指定的JsonObject放入另一个JsonObject中
-     * 
-     * @param json 要放入值的JsonObject对象
-     * @param field 字段名
-     * @param value 要放入的JsonObject
-     */
-    public static func put(json: JsonObject, field: String, value: JsonObject): Unit {
-        try {
-            json.put(field, value)
-        } catch (ex: JsonException) {
-            throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-        }
+        json.put(field, value)
     }
 
     /**
@@ -86,11 +56,7 @@ class JsonUtil {
      */
     public static func putIfNotNull(json: JsonObject, field: String, value: ?Int64): Unit {
         if (let Some(v) <- value) {
-        	try {
-                json.put(field, JsonString(v.toString()))
-            } catch (ex: JsonException) {
-                throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-            }
+        	json.put(field, JsonInt(v))
         }
     }
 
@@ -102,15 +68,14 @@ class JsonUtil {
      * @param value 可空的String值
      */
     public static func putIfNotNull(json: JsonObject, field: String, value: ?String): Unit {
-        if (value.isNone() || value.getOrThrow().size == 0) {
+        if (value.isNone()) {
             return
         }
         if (let Some(v) <- value) {
-            	try {
-                    json.put(field, JsonString(value.getOrThrow().toString()))
-                } catch (ex: JsonException) {
-                    throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-                }
+            if (v.toString().isEmpty()) {
+            	return
+            }
+            json.put(field, JsonString(v.toString()))
         }
     }
 
@@ -120,21 +85,22 @@ class JsonUtil {
      * @param json 要放入值的JsonObject对象
      * @param field 字段名
      * @param value 可空的Uri值
+     * @throws IllegalStateException json操作异常
      */
     public static func putIfNotNull(json: JsonObject, field: String, value: ?AuthUri): Unit {
-        if (value.isNone() || (value.getOrThrow().toString().size == 2 && value.getOrThrow().toString().endsWith("?#"))) {
+        if (value.isNone()) {
             return
         }
+
         if (let Some(v) <- value) {
+            if (v.toString().isEmpty()) {
+            	return
+            }
+            if (v.toString().size == 2 && v.toString().endsWith("?#")) {
+            	return
+            }
             try {
-                var val = v.toString()
-                if (!val.startsWith("\"")) {
-                	val = "\"" + val
-                }
-                if (!val.endsWith("\"")) {
-                	val = val + "\""
-                }
-                json.put(field, JsonValue.fromStr(val))
+                json.put(field, JsonString(v.toString()))
             } catch (ex: JsonException) {
                 throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
             }
@@ -142,22 +108,27 @@ class JsonUtil {
     }
 
     /**
-     * 如果值不为null，则将指定的JsonObject放入另一个JsonObject中
-     * 
+     * 如果值不为none，则将指定的JsonObject放入另一个JsonObject中
+     *
      * @param json 要放入值的JsonObject对象
      * @param field 字段名
      * @param value 可空的JsonObject值
      */
     public static func putIfNotNull(json: JsonObject, field: String, value: ?JsonObject): Unit {
         if (let Some(v) <- value) {
-            try {
-                json.put(field, v)
-            } catch (ex: JsonException) {
-                throw IllegalStateException("JSONException thrown in violation of contract, ${ex}")
-            }
+            json.put(field, v)
         }
     }
 
+    /**
+     * 如果值不为none，则将指定的Array<String>放入JsonObject中
+     *
+     * @param json JsonObject对象
+     * @param field 字段名
+     * @param value 值
+     * @return 指定字段的字符串值
+     * @throws IllegalStateException json操作异常
+     */
     static func putIfNotNull(json: JsonObject, field: String, value: ?Array<String>): Unit {
         if (let Some(v) <- value) {
             try {
@@ -172,6 +143,15 @@ class JsonUtil {
         }
     }
 
+    /**
+     * 如果值不为none，则将指定的HashMap<String, String>放入JsonObject中
+     *
+     * @param json JsonObject对象
+     * @param field 字段名
+     * @param value 值
+     * @return 指定字段的字符串值
+     * @throws IllegalStateException json操作异常
+     */
     static func putIfNotNull(json: JsonObject, field: String, value: ?Map<String, String>): Unit {
         if (let Some(v) <- value) {
             try {
@@ -360,7 +340,7 @@ class JsonUtil {
         var arrayList: ArrayList<String> = ArrayList<String>()
         var tmpArray = jsonArray.getItems()
         for (item in tmpArray) {
-        	arrayList.add(item.asString().toString())
+        	arrayList.add(item.asString().getValue())
         }
         return arrayList
     }
@@ -373,7 +353,8 @@ class JsonUtil {
      */
     public static func toMap(json: JsonObject): HashMap<String, String> {
         var hashMap: HashMap<String, String> = HashMap<String, String>()
-        var mapKeys = hashMap.keys()
+        var fields = json.getFields()
+        var mapKeys = fields.keys()
         for (key in mapKeys) {
         	var mapValue: JsonValue = json.get(key).getOrThrow()
             try {
@@ -385,7 +366,10 @@ class JsonUtil {
                     var objValue = mapValue.asObject()
                     var value = toMap(objValue)
                     hashMap.add(key, value.toString())
-                } catch (ex: JsonException) {}
+                } catch (ex: JsonException) {
+                    var strValue = mapValue.asString().getValue()
+                    hashMap.add(key, strValue)
+                }
             }
         }
         return hashMap
@@ -410,7 +394,10 @@ class JsonUtil {
                     var objValue = item.asObject()
                     var value = toMap(objValue)
                     arrayList.add(value.toString())
-                } catch (ex: JsonException) {}
+                } catch (ex: JsonException) {
+                    var strValue = item.asString().getValue()
+                    arrayList.add(strValue)
+                }
             }
         }
         return arrayList
@@ -426,7 +413,7 @@ class JsonUtil {
         var arrayList: ArrayList<AuthUri> = ArrayList<AuthUri>()
         var tmpArray = jsonArray.getItems()
         for (item in tmpArray) {
-        	arrayList.add(AuthUri.parse(item.toString()))
+        	arrayList.add(AuthUri.parse(item.asString().getValue()))
         }
         return arrayList
     }
@@ -476,6 +463,16 @@ class JsonUtil {
         return jsonObj
     }
 
+    /**
+     * 从jsonobject中获取field对应的数据
+     *
+     * @param json 数据源
+     * @param field 要查询的字段名称和类型
+     *
+     * @return 查询结果Option对象
+     *
+     * @exception IllegalStateException 泛型格式转换失败
+     */
     public static func get<T>(json: JsonObject, field: Field<T>): ?T {
         try {
             if (!json.containsKey(field.key)) {
@@ -491,8 +488,11 @@ class JsonUtil {
         return field.defaultValue
     }
 
-    public static func get<T>(json: JsonObject, field: ListField<T>): Array<T> {
-        return field.defaultValue.toArray()
+    public static func get<T>(json: JsonObject, field: ListField<T>): ArrayList<T> {
+        if (!json.containsKey(field.key)) {
+            return field.defaultValue
+        }
+        return field.convert(json.get(field.key)())
     }
 }
 
@@ -505,7 +505,7 @@ open class Field<T> {
         this.defaultValue = defaultValue
     }
 
-    public open func convert(value: JsonValue): T {
+    public open func convert(_: JsonValue): T {
         return defaultValue.getOrThrow()
     }
 }
@@ -521,7 +521,7 @@ class UriField <: Field<AuthUri> {
     }
 
     public override func convert(value: JsonValue): AuthUri {
-        return AuthUri.parse(value.toString())
+        return AuthUri.parse(value.asString().getValue())
     }
 }
 
@@ -536,7 +536,7 @@ class StringField <: Field<String> {
     }
 
     public override func convert(value: JsonValue): String {
-        return value.asString().toString()
+        return value.asString().getValue()
     }
 }
 
@@ -562,8 +562,8 @@ open class ListField<T> {
         this.defaultValue = defaultValue
     }
 
-    public open func convert(value: JsonValue): T {
-        return defaultValue[0]
+    public open func convert(_: JsonValue): ArrayList<T> {
+        return defaultValue
     }
 }
 
@@ -577,7 +577,12 @@ class StringListField <: ListField<String> {
     	super(key, ArrayList<String>())
     }
 
-    public override func convert(value: JsonValue): String {
-        return value.asString().toString()
+    public override func convert(value: JsonValue): ArrayList<String> {
+        var array = value.asArray().getItems()
+        var resultArray = ArrayList<String>()
+        for (item in array) {
+        	resultArray.add(item.asString().getValue())
+        }
+        return resultArray
     }
 }

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.Map
@@ -14,11 +11,11 @@ public class ClientSecretBasic <: ClientAuthentication {
     static let PARAM_CLIENT_SECRET: String = "client_secret"
 
     private var mClientSecret: String
-    
+
     public init(clientSecret: String) {
     	mClientSecret = clientSecret
     }
-    
+
     public override func getRequestParameters(clientId: String): Map<String, String> {
     	var encodedClientId: String = UriUtil.formUrlEncodeValue(clientId)
         var encodedClientSecret: String = UriUtil.formUrlEncodeValue(mClientSecret)
@@ -29,7 +26,7 @@ public class ClientSecretBasic <: ClientAuthentication {
         return headers
     }
 
-    public override func getRequestHeaders(clientId: String): Map<String, String> {
+    public override func getRequestHeaders(_: String): Map<String, String> {
         return HashMap<String, String>()
     }
 }

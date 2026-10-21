@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.ArrayList
@@ -104,7 +101,7 @@ public class AuthorizationServiceDiscovery {
         return JsonUtil.get(docJson, field)
     }
 
-    private func get<T>(field: ListField<T>): Array<T> {
+    private func get<T>(field: ListField<T>): ArrayList<T> {
         return JsonUtil.get(docJson, field)
     }
 
@@ -140,83 +137,83 @@ public class AuthorizationServiceDiscovery {
         return get(REGISTRATION_ENDPOINT)
     }
 
-    public func getScopesSupported(): Array<String> {
+    public func getScopesSupported(): ArrayList<String> {
         return get<String>(SCOPES_SUPPORTED)
     }
 
-    public func getResponseTypesSupported(): Array<String> {
+    public func getResponseTypesSupported(): ArrayList<String> {
         return get(RESPONSE_TYPES_SUPPORTED)
     }
 
-    public func getResponseModesSupported(): Array<String> {
+    public func getResponseModesSupported(): ArrayList<String> {
         return get(RESPONSE_MODES_SUPPORTED)
     }
 
-    public func getGrantTypesSupported(): Array<String> {
+    public func getGrantTypesSupported(): ArrayList<String> {
         return get(GRANT_TYPES_SUPPORTED)
     }
 
-    public func getAcrValuesSupported(): Array<String> {
+    public func getAcrValuesSupported(): ArrayList<String> {
         return get(ACR_VALUES_SUPPORTED)
     }
 
-    public func getSubjectTypesSupported(): Array<String> {
+    public func getSubjectTypesSupported(): ArrayList<String> {
         return get(SUBJECT_TYPES_SUPPORTED)
     }
 
-    public func getIdTokenSigningAlgorithmValuesSupported(): Array<String> {
+    public func getIdTokenSigningAlgorithmValuesSupported(): ArrayList<String> {
         return get(ID_TOKEN_SIGNING_ALG_VALUES_SUPPORTED)
     }
 
-    public func getIdTokenEncryptionAlgorithmValuesSupported(): Array<String> {
+    public func getIdTokenEncryptionAlgorithmValuesSupported(): ArrayList<String> {
         return get(ID_TOKEN_ENCRYPTION_ALG_VALUES_SUPPORTED)
     }
 
-    public func getIdTokenEncryptionEncodingValuesSupported(): Array<String> {
+    public func getIdTokenEncryptionEncodingValuesSupported(): ArrayList<String> {
         return get(ID_TOKEN_ENCRYPTION_ENC_VALUES_SUPPORTED)
     }
 
-    public func getUserinfoSigningAlgorithmValuesSupported(): Array<String> {
+    public func getUserinfoSigningAlgorithmValuesSupported(): ArrayList<String> {
         return get(USERINFO_SIGNING_ALG_VALUES_SUPPORTED)
     }
 
-    public func getUserinfoEncryptionAlgorithmValuesSupported(): Array<String> {
+    public func getUserinfoEncryptionAlgorithmValuesSupported(): ArrayList<String> {
         return get(USERINFO_ENCRYPTION_ALG_VALUES_SUPPORTED)
     }
 
-    public func getUserinfoEncryptionEncodingValuesSupported(): Array<String> {
+    public func getUserinfoEncryptionEncodingValuesSupported(): ArrayList<String> {
         return get(USERINFO_ENCRYPTION_ENC_VALUES_SUPPORTED)
     }
 
-    public func getRequestObjectSigningAlgorithmValuesSupported(): Array<String> {
+    public func getRequestObjectSigningAlgorithmValuesSupported(): ArrayList<String> {
         return get(REQUEST_OBJECT_SIGNING_ALG_VALUES_SUPPORTED)
     }
 
-    public func getRequestObjectEncryptionAlgorithmValuesSupported(): Array<String> {
+    public func getRequestObjectEncryptionAlgorithmValuesSupported(): ArrayList<String> {
         return get(REQUEST_OBJECT_ENCRYPTION_ALG_VALUES_SUPPORTED)
     }
 
-    public func getRequestObjectEncryptionEncodingValuesSupported(): Array<String> {
+    public func getRequestObjectEncryptionEncodingValuesSupported(): ArrayList<String> {
         return get(REQUEST_OBJECT_ENCRYPTION_ENC_VALUES_SUPPORTED)
     }
 
-    public func getTokenEndpointAuthMethodsSupported(): Array<String> {
+    public func getTokenEndpointAuthMethodsSupported(): ArrayList<String> {
         return get(TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED)
     }
 
-    public func getTokenEndpointAuthSigningAlgorithmValuesSupported(): Array<String> {
+    public func getTokenEndpointAuthSigningAlgorithmValuesSupported(): ArrayList<String> {
         return get(TOKEN_ENDPOINT_AUTH_SIGNING_ALG_VALUES_SUPPORTED)
     }
 
-    public func getDisplayValuesSupported(): Array<String> {
+    public func getDisplayValuesSupported(): ArrayList<String> {
         return get(DISPLAY_VALUES_SUPPORTED)
     }
 
-    public func getClaimTypesSupported(): Array<String> {
+    public func getClaimTypesSupported(): ArrayList<String> {
         return get(CLAIM_TYPES_SUPPORTED)
     }
 
-    public func getClaimsSupported(): Array<String> {
+    public func getClaimsSupported(): ArrayList<String> {
         return get(CLAIMS_SUPPORTED)
     }
 
@@ -224,11 +221,11 @@ public class AuthorizationServiceDiscovery {
         return get(SERVICE_DOCUMENTATION)
     }
 
-    public func getClaimsLocalesSupported(): Array<String> {
+    public func getClaimsLocalesSupported(): ArrayList<String> {
         return get(CLAIMS_LOCALES_SUPPORTED)
     }
 
-    public func getUiLocalesSupported(): Array<String> {
+    public func getUiLocalesSupported(): ArrayList<String> {
         return get(UI_LOCALES_SUPPORTED)
     }
 

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashSet
@@ -15,6 +12,8 @@ import stdx.encoding.json.JsonValue
 public class AuthorizationResponse <: AuthorizationManagementResponse {
     public static let EXTRA_RESPONSE: String = "net.openid.appauth.AuthorizationResponse"
     public static let TOKEN_TYPE_BEARER: String = "bearer"
+
+    public static let MILLIS_PER_SECOND: Int64 = 1000
 
     static let KEY_REQUEST: String = "request"
     static let KEY_ADDITIONAL_PARAMETERS: String = "additional_parameters"
@@ -81,7 +80,7 @@ public class AuthorizationResponse <: AuthorizationManagementResponse {
     	if (accessTokenExpirationTime < 0) {
     		return false
     	}
-        if (SystemDateTime.getTime() > accessTokenExpirationTime) {
+        if (SystemDateTime.getTime() > (accessTokenExpirationTime * MILLIS_PER_SECOND)) {
         	return false
         }
         return true
@@ -230,7 +229,7 @@ public class AuthorizationResponse_Builder {
      */
     public func setState(state: String): AuthorizationResponse_Builder {
         if (state.isEmpty()) {
-        	throw NoneValueException("state must not be empty")
+        	throw NoneValueException("state cannot be empty")
         }
     	mState = state
         return this
@@ -244,7 +243,7 @@ public class AuthorizationResponse_Builder {
      */
     public func setTokenType(tokenType: String): AuthorizationResponse_Builder {
         if (tokenType.isEmpty()) {
-        	throw NoneValueException("tokenType must not be empty")
+        	throw NoneValueException("tokenType cannot be empty")
         }
         mTokenType = tokenType
         return this
@@ -258,7 +257,7 @@ public class AuthorizationResponse_Builder {
      */
     public func setAuthorizationCode(authorizationCode: String): AuthorizationResponse_Builder {
         if (authorizationCode.isEmpty()) {
-        	throw NoneValueException("authorizationCode must not be empty")
+        	throw NoneValueException("authorizationCode cannot be empty")
         }
         mAuthorizationCode = authorizationCode
         return this
@@ -272,24 +271,24 @@ public class AuthorizationResponse_Builder {
      */
     public func setAccessToken(accessToken: String): AuthorizationResponse_Builder {
         if (accessToken.isEmpty()) {
-        	throw NoneValueException("accessToken must not be empty")
+        	throw NoneValueException("accessToken cannot be empty")
         }
         mAccessToken = accessToken
         return this
     }
 
     /**
-     * 设置访问令牌过期时间
-     * @param expirationTime 过期时间
+     * 设置访问令牌过期时间，相对于当前系统时间
+     * @param expirationTime 过期时间, 单位秒
      * @return AuthorizationResponse_Builder对象
      */
     public func setAccessTokenExpiresIn(expirationTime: Int64): AuthorizationResponse_Builder {
-        mAccessTokenExpirationTime = expirationTime + SystemDateTime.getTime()
+        mAccessTokenExpirationTime = expirationTime * AuthorizationResponse.MILLIS_PER_SECOND + SystemDateTime.getTime()
         return this
     }
 
     /**
-     * 设置访问令牌过期时间
+     * 设置访问令牌过期时间，具体的时间戳
      * @param expirationTime 过期时间
      * @return AuthorizationResponse_Builder对象
      */
@@ -306,7 +305,7 @@ public class AuthorizationResponse_Builder {
      */
     public func setIdToken(idToken: String): AuthorizationResponse_Builder {
         if (idToken.isEmpty()) {
-        	throw NoneValueException("idToken must not be empty")
+        	throw NoneValueException("idToken cannot be empty")
         }
         mIdToken = idToken
         return this
@@ -354,7 +353,7 @@ public class AuthorizationResponse_Builder {
      * 构建AuthorizationResponse对象
      * @return AuthorizationResponse对象
      */
-    public func build() {
+    public func build(): AuthorizationResponse {
     	return AuthorizationResponse(
             mRequest,
             mState,

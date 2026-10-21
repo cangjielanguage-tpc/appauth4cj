@@ -89,9 +89,13 @@ public class MainRegistration {
                 .onClick {
                     =>
                         Hilog.error(666, TAG, "------------> webView加载授权请求界面")
-                        var request = createAuthRequest()
-                        authorizationRequestString = request.jsonSerializeString()
-                        webController.loadUrl(request.toUri().toString())
+                        if (authorizationEndpointUri == "" || tokenEndpointUri == "" || redirectUri == "") {
+                            Hilog.error(666, TAG, "------------> 请确认授权平台的相关信息存在")
+                        } else {
+                            var request = createAuthRequest()
+                            authorizationRequestString = request.jsonSerializeString()
+                            webController.loadUrl(request.toUri().toString())
+                        }
                 }
 
             Button("令牌刷新")
@@ -198,7 +202,7 @@ public class MainRegistration {
         // 判断返回值是不是以回调地址开头
         // 是，表示是需要处理的返回值
         // 不是，表示可能是后续重定向之类的，不做处理
-        if (!response.startsWith(redirectUri) || response == currentUrl) {
+        if (!response.startsWith(redirectUri) || response.contains(currentUrl)) {
             Hilog.error(666, TAG, "------------> 拦截非token请求")
         	return
         }

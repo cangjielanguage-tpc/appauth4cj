@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashMap
@@ -41,9 +38,7 @@ public class TokenRequest {
         ]
     static let BUILT_IN_PARAMS: HashSet<String> = HashSet<String>(PARAMS_ARRAY)
 
-    public static let GRANT_TYPE_PASSWORD: String = "password"
     public static let GRANT_TYPE_CLIENT_CREDENTIALS: String = "client_credentials"
-
 
     public let configuration: AuthorizationServiceConfiguration
     public let nonce: String
@@ -147,12 +142,12 @@ public class TokenRequest {
     public static func jsonDeserialize(json: JsonObject): TokenRequest {
         return TokenRequest(
                 AuthorizationServiceConfiguration.fromJson(json.get(KEY_CONFIGURATION).getOrThrow().toString()),
-                JsonUtil.getString(json, KEY_CLIENT_ID),
                 JsonUtil.getStringIfDefined(json, KEY_NONCE),
+                JsonUtil.getString(json, KEY_CLIENT_ID),
                 JsonUtil.getString(json, KEY_GRANT_TYPE),
                 JsonUtil.getUriIfDefined(json, KEY_REDIRECT_URI),
-                JsonUtil.getStringIfDefined(json, KEY_SCOPE),
                 JsonUtil.getStringIfDefined(json, KEY_AUTHORIZATION_CODE),
+                JsonUtil.getStringIfDefined(json, KEY_SCOPE),
                 JsonUtil.getStringIfDefined(json, KEY_REFRESH_TOKEN),
                 JsonUtil.getStringIfDefined(json, KEY_CODE_VERIFIER),
                 JsonUtil.getStringMap(json, KEY_ADDITIONAL_PARAMETERS))
@@ -338,7 +333,7 @@ public class TokenRequest_Builder {
         }
 
         if (GrantTypeValues.REFRESH_TOKEN == grantType && mRefreshToken.isEmpty()) {
-            throw NoneValueException("authorization code must be specified for grant_type = ${GrantTypeValues.REFRESH_TOKEN}")
+            throw NoneValueException("refresh token must be specified for grant_type = ${GrantTypeValues.REFRESH_TOKEN}")
         }
 
         if (GrantTypeValues.AUTHORIZATION_CODE == grantType && mRedirectUri.isNone()) {

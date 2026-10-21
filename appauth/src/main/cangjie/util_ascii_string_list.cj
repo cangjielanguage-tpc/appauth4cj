@@ -1,10 +1,8 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.TreeSet
 import std.collection.Set
+import std.collection.ArrayList
 
 class AsciiStringListUtil {
 
@@ -17,15 +15,17 @@ class AsciiStringListUtil {
      * @throws IllegalArgumentException 当试图构造长度超过 UInt32 的最大值的字符串时抛出异常
      */
     public static func iterableToString(strings: Collection<String>): String {
-        var stringSet: TreeSet<String> = TreeSet<String>() // TreeSet可以去重
+        var stringList: ArrayList<String> = ArrayList<String>()
         for (str in strings) {
         	if (str.isEmpty()) {
-        		throw NoneValueException("[AsciiStringListUtil] individual scopes cannot be empty")
+        		throw NoneValueException("[AsciiStringListUtil] individual data cannot be empty")
         	} else {
-                stringSet.add(str)
+                if (!stringList.contains(str)) {
+                	stringList.add(str)
+                }
         	}
         }
-        return String.join(stringSet.toArray(), delimiter: " ")
+        return String.join(stringList.toArray(), delimiter: " ")
     }
 
     /**
