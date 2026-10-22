@@ -1,3 +1,11 @@
+## 1.0.0
+
+- 适配新版本版本：
+
+  DevEco Studio 6.1.1Release(6.1.1.418)      
+  Cangjie Support Plugin 6.1.1.280(API 24)        
+  Cangjie Compiler: 1.1.3 (cjnative)
+
 ## 0.0.1
 
 - 授权请求与响应

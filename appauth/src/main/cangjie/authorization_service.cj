@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import ohos.ability.UIAbilityContext
@@ -13,15 +10,15 @@ public class AuthorizationService {
 
     public AuthorizationService() {}
 
-    public func performTokenRequest(request: TokenRequest, callback: (?TokenResponse, ?AuthorizationException) -> Bool) {
+    public func performTokenRequest(request: TokenRequest, callback: (?TokenResponse, ?AuthorizationException) -> Bool): Unit {
         performTokenRequest(request, NoClientAuthentication.INSTANCE, callback)
     }
 
-    public func performTokenRequest(request: TokenRequest, clientAuthentication: ClientAuthentication, callback: (?TokenResponse, ?AuthorizationException) -> Bool) {
+    public func performTokenRequest(request: TokenRequest, clientAuthentication: ClientAuthentication, callback: (?TokenResponse, ?AuthorizationException) -> Bool): Unit  {
         TokenRequestTask(request, clientAuthentication, callback, true).executeAsync()
     }
 
-    public func performRegistrationRequest(request: RegistrationRequest, clientName: String, callback: (?RegistrationResponse, ?AuthorizationException) -> Unit) {
+    public func performRegistrationRequest(request: RegistrationRequest, clientName: String, callback: (?RegistrationResponse, ?AuthorizationException) -> Unit): Unit  {
         RegistrationRequestTask(request, clientName, callback).executeAsync()
     }
 }

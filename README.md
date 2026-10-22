@@ -3,10 +3,10 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v1.0.1-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-NA-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.1.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-90.9%-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -63,14 +63,14 @@ OpenID Connect 在OAuth2.0协议上完善了身份认证
     client_id=your_client_id&
     client_secret=your_client_secret_only_known_by_server&
     redirect_uri=https%3A//oauth2.example.com/code
-    
+
 响应
 
     HTTP/1.1 200 OK
     Content-Type: application/json
     Cache-Control: no-store
     Pragma: no-cache
-
+    
     {
     "access_token": "dasdqwdqd",
     "token_type": "Bearer",
@@ -98,7 +98,7 @@ OpenID Connect 在OAuth2.0协议上完善了身份认证
     Content-Type: application/json
     Cache-Control: no-store
     Pragma: no-cache
-
+    
     {
     "access_token": "dasdqwdqd",
     "token_type": "Bearer",
@@ -128,9 +128,9 @@ OpenID Connect 在OAuth2.0协议上完善了身份认证
 ### 编译构建
 
 stdx的配置：
-1. 下载 stdx 并解压到 ${DEVECO_OH_NATIVE_HOME} 目录下
-    - 如果是单独安装的cangjie插件，那么 ${DEVECO_OH_NATIVE_HOME} 目录一般在 C:\Users\你的用户名\.cangjie-sdk\5.1\cangjie
-    - 如果是一体化的版本，那么 ${DEVECO_OH_NATIVE_HOME} 目录一般在 你的DevEco安装目录\plugins\cangjie\sdk\cangjie
+1. 下载 stdx 并解压到 ${DEVECO_CANGJIE_HOME} 目录下
+    - 如果是单独安装的cangjie插件，那么 ${DEVECO_CANGJIE_HOME} 目录一般在 C:\Users\你的用户名\.cangjie-sdk\5.1\cangjie
+    - 如果是一体化的版本，那么 ${DEVECO_CANGJIE_HOME} 目录一般在 你的DevEco安装目录\plugins\cangjie\sdk\cangjie
    
 2. 在 entry 和 appauth 文件夹下的 cjpm.toml 文件中添加stdx的配置
 初始cjpm.toml文件
@@ -187,10 +187,11 @@ stdx的配置：
   }
 }
 ```
-4. 同步应用 entry/ 下的 cjpm.toml 文件，会自动添加依赖，如果没有可以手动在 [dependencies] 字段下添加 appauth = {path = "../../../../appauth", version = "1.0.0"}，这里需要配置自己机器上的stdx，具体配置步骤见stdx说明。
+4. 同步应用 entry/ 下的 cjpm.toml 文件，会自动添加依赖，如果没有可以手动在 [dependencies] 字段下添加，这里需要配置自己机器上的stdx，具体配置步骤见stdx说明。
 ```shell
 [dependencies]
-appauth = {path = "../../../../appauth", version = "1.0.0"}
+  [dependencies.appauth]
+    path = "${appauth}"
 ```
 5. 在项目中引用
 ```cangjie
@@ -208,7 +209,8 @@ appauth = {path = "../../../../appauth", version = "1.0.0"}
 2. 修改自身应用 entry/ 下的 cjpm.toml 文件，添加依赖
 ```
 [dependencies]
-appauth = {path = "../../../../third-party/appauth4cj/appauth", version = "1.0.0"}
+  [dependencies.appauth]
+     path = "../third-party/appauth4cj/appauth"
 ```
 3. 在项目中引用
 ```cangjie
@@ -348,9 +350,9 @@ public class MainRegistration {
 ## 约束与限制
 在下述版本验证通过：
 
-    DevEco Studio 5.1.1 Release (5.1.1.823)
-    Cangjie Support Plugin 5.1.1.823
-    Cangjie Compiler: 1.0.1 (cjnative)
+    DevEco Studio 6.1.1Release(6.1.1.418)      
+    Cangjie Support Plugin 6.1.1.280(API 24)        
+    Cangjie Compiler: 1.1.3 (cjnative)
 
 ## 开源协议
 本项目基于 [Apache License 2.0](./LICENSE)，请自由的享受和参与开源。

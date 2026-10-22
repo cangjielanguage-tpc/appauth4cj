@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashMap
@@ -51,8 +48,8 @@ class Part {
         }
     }
 
-    public func isEmpty() {
-    	if (encodedString == "" && decodedString == "") {
+    public func isEmpty(): Bool {
+        if ((encodedString == "" || encodedString == AuthUri.NOT_CACHED) && (decodedString == "" || decodedString == AuthUri.NOT_CACHED)) {
     		return true
     	}
         return false
@@ -113,8 +110,8 @@ class PathPart {
         }
     }
 
-    public func isEmpty() {
-    	if (encodedString == "" && decodedString == "") {
+    public func isEmpty(): Bool {
+    	if ((encodedString == "" || encodedString == AuthUri.NOT_CACHED) && (decodedString == "" || decodedString == AuthUri.NOT_CACHED)) {
     		return true
     	}
         return false
@@ -176,10 +173,10 @@ class PathPart {
     }
 
     static func fromEncoded(encoded: String): PathPart {
-        return PathPart(encoded, AuthUri.NOT_CACHED)
+        return from(encoded, AuthUri.NOT_CACHED)
     }
 
     static func fromDecoded(decoded: String): PathPart {
-        return PathPart(AuthUri.NOT_CACHED, decoded)
+        return from(AuthUri.NOT_CACHED, decoded)
     }
 }

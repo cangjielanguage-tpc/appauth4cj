@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashSet
@@ -13,6 +10,7 @@ import std.collection.Set
 
 public class TokenResponse {
     public static let TOKEN_TYPE_BEARER: String = "Bearer"
+    public static let MILLIS_PER_SECOND: Int64 = 1000
 
     static let KEY_REQUEST: String = "request"
     static let KEY_EXPIRES_AT: String = "expires_at"
@@ -196,7 +194,7 @@ public class TokenResponse_Builder {
      */
     public func setTokenType(tokenType: String): TokenResponse_Builder {
         if (tokenType.isEmpty()) {
-            throw NoneValueException("token type must not be empty if defined")
+            throw NoneValueException("token type cannot be empty")
         } else {
             mTokenType = tokenType
         }
@@ -213,23 +211,23 @@ public class TokenResponse_Builder {
         if (accessToken.isEmpty()) {
             throw NoneValueException("access token cannot be empty if specified")
         } else {
-            mTokenType = accessToken
+            mAccessToken = accessToken
         }
         return this
     }
 
     /**
-     * 设置访问令牌过期时间
+     * 设置访问令牌过期时间，相对于当前系统时间，单位s
      * @param expiresAt 过期时间
      * @return TokenResponse_Builder对象
      */
     public func setAccessTokenExpiresIn(expiresAt: Int64): TokenResponse_Builder {
-        mAccessTokenExpirationTime = expiresAt + SystemDateTime.getTime()
+        mAccessTokenExpirationTime = expiresAt * TokenResponse.MILLIS_PER_SECOND + SystemDateTime.getTime()
         return this
     }
 
     /**
-     * 设置访问令牌过期时间
+     * 设置访问令牌过期时间，具体的时间戳
      * @param expiresAt 过期时间
      * @return TokenResponse_Builder对象
      */
@@ -246,7 +244,7 @@ public class TokenResponse_Builder {
      */
     public func setIdToken(idToken: String): TokenResponse_Builder {
         if (idToken.isEmpty()) {
-            throw NoneValueException("id token must not be empty if defined")
+            throw NoneValueException("id token cannot be empty")
         } else {
             mIdToken = idToken
         }
@@ -261,7 +259,7 @@ public class TokenResponse_Builder {
      */
     public func setRefreshToken(refreshToken: String): TokenResponse_Builder {
         if (refreshToken.isEmpty()) {
-            throw NoneValueException("refresh token must not be empty if defined")
+            throw NoneValueException("refresh token cannot be empty")
         } else {
             mRefreshToken = refreshToken
         }

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.ArrayList
@@ -16,7 +13,8 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonValue
 
 public class AuthState {
-    public static let EXPIRY_TIME_TOLERANCE_MS: Int64 = 60000
+    public static let MILLIS_PER_SECOND: Int64 = 1000
+    public static let EXPIRY_TIME_TOLERANCE_MS: Int64 = 60000 // 60s，在令牌剩余时间小于60s时，视为已过期
 
     private static let KEY_CONFIG: String = "config"
     private static let KEY_REFRESH_TOKEN: String = "refreshToken"
@@ -160,7 +158,9 @@ public class AuthState {
     }
 
     public func isAuthorized(): Bool {
-        return mAuthorizationException.isNone() && (getAccessToken() != "" || getIdToken() != "")
+        var hasAccessToken: Bool = getAccessToken() != ""
+        var hasIdToken: Bool = getIdToken() != ""
+        return mAuthorizationException.isNone() && (hasAccessToken || hasIdToken)
     }
 
     public func getAuthorizationException(): Option<AuthorizationException> {
@@ -175,11 +175,11 @@ public class AuthState {
         if (getAccessTokenExpirationTime() == -1) {
             return getAccessToken() == ""
         }
-        
+        var expirationTime = getAccessTokenExpirationTime()
         if (time != -1) {
-        	return getAccessTokenExpirationTime() <= time + EXPIRY_TIME_TOLERANCE_MS
+        	return expirationTime <= time + EXPIRY_TIME_TOLERANCE_MS
         } else {
-        	return getAccessTokenExpirationTime() <= SystemDateTime.getTime() + EXPIRY_TIME_TOLERANCE_MS
+        	return expirationTime <= SystemDateTime.getTime() + EXPIRY_TIME_TOLERANCE_MS
         }
     }
 
@@ -187,15 +187,14 @@ public class AuthState {
         mNeedsTokenRefreshOverride = needsTokenRefresh
     }
 
-    public func hasClientSecretExpired(time!: Int64 = -1): Bool {
-        if (getClientSecretExpirationTime() == -1 || getClientSecretExpirationTime() == 0) {
+    public func hasClientSecretExpired(): Bool {
+        if (getClientSecretExpirationTime() == -1) {
             return false
         }
-        if (time != -1) {
-        	return getClientSecretExpirationTime() <= time
-        } else {
-        	return getClientSecretExpirationTime() <= SystemDateTime.getTime()
+        if (getClientSecretExpirationTime() == 0) {
+        	return false
         }
+        return getClientSecretExpirationTime() * MILLIS_PER_SECOND <= SystemDateTime.getTime()
     }
 
     public func update(authResponse: ?AuthorizationResponse, authException: ?AuthorizationException): Unit {
@@ -301,15 +300,15 @@ public class AuthState {
         action: ?AuthStateAction
     ): Unit {
         if (service.isNone()) {
-            throw NoneValueException("service cannot be null")
+            throw NoneValueException("service cannot be none")
         }
 
         if (clientAuth.isNone()) {
-            throw NoneValueException("client authentication cannot be null")
+            throw NoneValueException("client authentication cannot be none")
         }
 
         if (action.isNone()) {
-            throw NoneValueException("action cannot be null")
+            throw NoneValueException("action cannot be none")
         }
         
         if (!getNeedsTokenRefresh()) {
@@ -435,7 +434,7 @@ public class AuthState {
 
     public static func jsonDeserialize(jsonStr: String): AuthState {
         if (jsonStr.isEmpty()) {
-        	throw NoneValueException("jsonStr cannot be null or empty")
+        	throw NoneValueException("jsonStr cannot be empty")
         }
         return jsonDeserialize(JsonValue.fromStr(jsonStr).asObject())
     }

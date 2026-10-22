@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 class StringUri <: AuthUri {
@@ -220,7 +217,7 @@ class StringUri <: AuthUri {
         if (fragment.isNone()) {
         	fragment = Part.fromEncoded(parseFragment())
         }
-        return query.getOrThrow()
+        return fragment.getOrThrow()
     }
 
     private func parseFragment(): String {

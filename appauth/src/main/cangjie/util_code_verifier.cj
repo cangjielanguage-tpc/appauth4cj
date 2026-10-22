@@ -1,12 +1,8 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.regex.Regex
 import std.regex.RegexOption
 import stdx.crypto.crypto.SecureRandom
-import stdx.encoding.base64.toBase64String
 import stdx.crypto.digest.SHA256
 import std.crypto.digest.digest
 import charset4cj.charset.Charsets
@@ -17,7 +13,6 @@ public class CodeVerifierUtil {
      * code verifier的最小允许长度。
      *
      * @see "Proof Key for Code Exchange by OAuth Public Clients (RFC 7636), Section 4.1
-     * <https://tools.ietf.org/html/rfc7636#section-4.1>"
      */
     public static let MIN_CODE_VERIFIER_LENGTH: Int64 = 43
 
@@ -25,7 +20,6 @@ public class CodeVerifierUtil {
      * code verifier的最大允许长度。
      *
      * @see "Proof Key for Code Exchange by OAuth Public Clients (RFC 7636), Section 4.1
-     * <https://tools.ietf.org/html/rfc7636#section-4.1>"
      */
     public static let MAX_CODE_VERIFIER_LENGTH: Int64 = 128
 
@@ -35,12 +29,12 @@ public class CodeVerifierUtil {
     public static let DEFAULT_CODE_VERIFIER_ENTROPY: Int64 = 64
 
     /**
-     * 与{@link #generateRandomCodeVerifier(SecureRandom,int)}一起使用时的最小允许熵值（以字节为单位）。
+     * 与 generateRandomCodeVerifier(SecureRandom,Int64)一起使用时的最小允许熵值（以字节为单位）。
      */
     public static let MIN_CODE_VERIFIER_ENTROPY: Int64 = 32
 
     /**
-     * 与{@link #generateRandomCodeVerifier(SecureRandom,int)}一起使用时的最大允许熵值（以字节为单位）。
+     * 与 generateRandomCodeVerifier(SecureRandom,Int64)一起使用时的最大允许熵值（以字节为单位）。
      */
     public static let MAX_CODE_VERIFIER_ENTROPY: Int64 = 96
 
@@ -48,7 +42,6 @@ public class CodeVerifierUtil {
      * 合法的code verifier字符串的正则表达式，如规范中定义。
      *
      * @see "Proof Key for Code Exchange by OAuth Public Clients (RFC 7636), Section 4.1
-     * <https://tools.ietf.org/html/rfc7636#section-4.1>"
      */
     private static let REGEX_CODE_VERIFIER: Regex = Regex("^[0-9a-zA-Z\\-\\.\\_\\~]{43,128}$", RegexOption())
 
@@ -58,7 +51,6 @@ public class CodeVerifierUtil {
      * @param codeVerifier 待验证的code verifier字符串
      * @throws IllegalArgumentException 如果code verifier无效则抛出此异常
      * @see "Proof Key for Code Exchange by OAuth Public Clients (RFC 7636), Section 4.1
-     * <https://tools.ietf.org/html/rfc7636#section-4.1>"
      */
     public static func checkCodeVerifier(codeVerifier: String): Unit {
         if (codeVerifier.size < MIN_CODE_VERIFIER_LENGTH) {
@@ -75,9 +67,9 @@ public class CodeVerifierUtil {
     }
 
     /**
-     * 使用{@link SecureRandom}作为源生成随机的code verifier字符串，使用最小长度，
-     * 默认值由{@link #DEFAULT_CODE_VERIFIER_ENTROPY}定义。
-     * 
+     * 使用 SecureRandom 作为源生成随机的code verifier字符串，使用最小长度，
+     * 默认值 DEFAULT_CODE_VERIFIER_ENTROPY
+     *
      * @return 随机生成的code verifier字符串
      */
     public static func generateRandomCodeVerifier(): String {
@@ -86,7 +78,7 @@ public class CodeVerifierUtil {
 
     /**
      * 使用提供的源和指定的字节数生成随机的code verifier字符串。
-     * 
+     *
      * @param entropySource 随机数
      * @param entropyBytes 字节数
      * @return 随机生成的code verifier字符串
@@ -107,10 +99,10 @@ public class CodeVerifierUtil {
     /**
      * 使用code verifier生成challenge，如果系统支持则使用SHA-256作为challenge方法
      * （所有Android设备都应该支持SHA-256），如果不支持则回退到
-     * {@link AuthorizationRequest#CODE_CHALLENGE_METHOD_PLAIN "plain" challenge type}。
-     * 
+     *
      * @param codeVerifier code verifier字符串
      * @return 生成的challenge字符串
+     * @throws NoneValueException 字符集不包含iso-8859-1
      */
     public static func deriveCodeVerifierChallenge(codeVerifier: String): String {
         var charset = match(Charsets.forName("iso-8859-1")){
@@ -130,9 +122,8 @@ public class CodeVerifierUtil {
     }
 
     /**
-     * 返回在此系统上使用的challenge方法：通常是系统支持的
-     * {@link AuthorizationRequest#CODE_CHALLENGE_METHOD_S256 SHA-256}，
-     * 否则使用{@link AuthorizationRequest#CODE_CHALLENGE_METHOD_PLAIN plain}。
+     * 返回在此系统上使用的challenge方法：通常是系统支持的 SHA-256
+     * 否则使用 plain
      * 
      * @return challenge方法名
      */

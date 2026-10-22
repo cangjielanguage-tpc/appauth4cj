@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.Map
@@ -24,7 +21,7 @@ public class ClientSecretPost <: ClientAuthentication {
         return additionalParameters
     }
 
-    public override func getRequestHeaders(clientId: String): Map<String, String> {
+    public override func getRequestHeaders(_: String): Map<String, String> {
         return HashMap<String, String>()
     }
 }

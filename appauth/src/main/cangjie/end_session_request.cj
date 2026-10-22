@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
- */
 package appauth
 
 import std.collection.HashMap
@@ -10,19 +7,19 @@ import std.collection.Map
 import stdx.encoding.json.JsonObject
 
 public class EndSessionRequest<: AuthorizationManagementRequest {
-    public static let PARAM_ID_TOKEN_HINT = "id_token_hint"
-    public static let PARAM_POST_LOGOUT_REDIRECT_URI = "post_logout_redirect_uri"
-    public static let PARAM_STATE = "state"
-    public static let PARAM_UI_LOCALES = "ui_locales"
+    public static let PARAM_ID_TOKEN_HINT: String = "id_token_hint"
+    public static let PARAM_POST_LOGOUT_REDIRECT_URI: String = "post_logout_redirect_uri"
+    public static let PARAM_STATE: String = "state"
+    public static let PARAM_UI_LOCALES: String = "ui_locales"
 
     public static let BUILT_IN_PARAMS: HashSet<String> = AdditionalParamsProcessor.builtInParams([PARAM_ID_TOKEN_HINT, PARAM_POST_LOGOUT_REDIRECT_URI, PARAM_STATE, PARAM_UI_LOCALES])
 
-    private static let KEY_CONFIGURATION = "configuration"
-    private static let KEY_ID_TOKEN_HINT = "id_token_hint"
-    private static let KEY_POST_LOGOUT_REDIRECT_URI = "post_logout_redirect_uri"
-    private static let KEY_STATE = "state"
-    private static let KEY_UI_LOCALES = "ui_locales"
-    private static let KEY_ADDITIONAL_PARAMETERS = "additionalParameters"
+    private static let KEY_CONFIGURATION: String = "configuration"
+    private static let KEY_ID_TOKEN_HINT: String = "id_token_hint"
+    private static let KEY_POST_LOGOUT_REDIRECT_URI: String = "post_logout_redirect_uri"
+    private static let KEY_STATE: String = "state"
+    private static let KEY_UI_LOCALES: String = "ui_locales"
+    private static let KEY_ADDITIONAL_PARAMETERS: String = "additionalParameters"
 
     var configuration: AuthorizationServiceConfiguration
 
@@ -32,7 +29,7 @@ public class EndSessionRequest<: AuthorizationManagementRequest {
 
     var state: String
 
-    public var uiLocales: String
+    var uiLocales: String
 
     var additionalParameters: Map<String, String>
 
@@ -49,7 +46,7 @@ public class EndSessionRequest<: AuthorizationManagementRequest {
         return state
     }
 
-    public func gePostLogoutRedirectUri(): ?AuthUri {
+    public func getPostLogoutRedirectUri(): ?AuthUri {
         return postLogoutRedirectUri
     }
 
@@ -61,12 +58,13 @@ public class EndSessionRequest<: AuthorizationManagementRequest {
         return AsciiStringListUtil.stringToSet(uiLocales)
     }
 
-    public func geAdditionalParameters(): Map<String, String> {
+    public func getAdditionalParameters(): Map<String, String> {
         return additionalParameters
     }
 
     public func toUri(): AuthUri {
-        var uriBuilder =  Uri_Builder()
+        var uriBuilder = configuration.endSessionEndpoint.getOrThrow().buildUpon()
+
         UriUtil.appendQueryParameterIfNotNull(uriBuilder, PARAM_ID_TOKEN_HINT, idTokenHint)
         UriUtil.appendQueryParameterIfNotNull(uriBuilder, PARAM_STATE, state);
         UriUtil.appendQueryParameterIfNotNull(uriBuilder, PARAM_UI_LOCALES, uiLocales);
@@ -130,9 +128,18 @@ public class EndSessionRequest_Builder {
         setState(AuthorizationManagementUtil.generateRandomState())
     }
 
-    public func setIdTokenHint(idTokenHint: String): EndSessionRequest_Builder {
-        mIdTokenHint = idTokenHint
+    public func setAuthorizationServiceConfiguration(configuration: AuthorizationServiceConfiguration): EndSessionRequest_Builder {
+        mConfiguration = configuration
         return this
+    }
+
+    public func setIdTokenHint(idTokenHint: String): EndSessionRequest_Builder {
+        if (idTokenHint.isEmpty()) {
+        	throw NoneValueException("idTokenHint cannot be empty")
+        } else {
+        	mIdTokenHint = idTokenHint
+        }
+    	return this
     }
 
     public func setPostLogoutRedirectUri(postLogoutRedirectUri: AuthUri): EndSessionRequest_Builder {
@@ -141,18 +148,26 @@ public class EndSessionRequest_Builder {
     }
 
     public func setState(state: String): EndSessionRequest_Builder {
-        mState = state
-        return this
+        if (state.isEmpty()) {
+        	throw NoneValueException("state cannot be empty")
+        } else {
+        	mState = state
+        }
+    	return this
     }
 
     public func setUiLocales(uiLocales: String): EndSessionRequest_Builder {
-        mUiLocales = uiLocales
-        return this
+        if (uiLocales.isEmpty()) {
+        	throw NoneValueException("uiLocales cannot be empty")
+        } else {
+        	mUiLocales = uiLocales
+        }
+    	return this
     }
 
     public func setUiLocalesValues(uiLocalesValues: Array<String>): EndSessionRequest_Builder {
         if (uiLocalesValues.isEmpty()) {
-        	mUiLocales = ""
+        	throw NoneValueException("uiLocales cannot be empty")
         } else {
         	mUiLocales = AsciiStringListUtil.iterableToString(uiLocalesValues)
         }
@@ -160,8 +175,9 @@ public class EndSessionRequest_Builder {
     }
 
     public func setAdditionalParameters(additionalParameters: Map<String, String>): EndSessionRequest_Builder {
-        mAdditionalParameters = additionalParameters
-        return this
+        var tmpMap = AdditionalParamsProcessor.checkAdditionalParams(additionalParameters, EndSessionRequest.BUILT_IN_PARAMS)
+        mAdditionalParameters.add(all: tmpMap)
+    	return this
     }
 
     public func build(): EndSessionRequest {
